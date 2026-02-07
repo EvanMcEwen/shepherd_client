@@ -30,7 +30,7 @@ defmodule ShepherdClient.System do
   """
   def firmware_version do
     if nerves?() do
-      Nerves.Runtime.KV.get("nerves_fw_version")
+      get_active_fw_attr("nerves_fw_version")
     else
       "0.0.0-host"
     end
@@ -41,7 +41,7 @@ defmodule ShepherdClient.System do
   """
   def firmware_target do
     if nerves?() do
-      Nerves.Runtime.KV.get("nerves_fw_platform")
+      get_active_fw_attr("nerves_fw_platform")
     else
       "host"
     end
@@ -52,10 +52,17 @@ defmodule ShepherdClient.System do
   """
   def firmware_uuid do
     if nerves?() do
-      Nerves.Runtime.KV.get("nerves_fw_uuid")
+      get_active_fw_attr("nerves_fw_uuid")
     else
       nil
     end
+  end
+
+  # Get firmware attribute from the active partition
+  # Nerves systems with A/B partitioning store metadata as "a.nerves_fw_*" or "b.nerves_fw_*"
+  defp get_active_fw_attr(key) do
+    active = Nerves.Runtime.KV.get("nerves_fw_active") || "a"
+    Nerves.Runtime.KV.get("#{active}.#{key}")
   end
 
   @doc """
